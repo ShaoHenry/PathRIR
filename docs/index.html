@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PathRIR &mdash; Fast Room Impulse Response Simulation | IWAENC 2026</title>
+<meta name="description" content="Audio and figure demos for PathRIR: physics-guided acoustic path selection and late-tail compensation for fast room impulse response simulation. IWAENC 2026.">
+<meta name="author" content="Shaoheng Xu, Chunyi Sun, Jihui Zhang, Amy Bastine, Prasanga N. Samarasinghe, Thushara D. Abhayapala">
+<link rel="canonical" href="https://shaohenry.github.io/PathRIR/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PathRIR — Fast Room Impulse Response Simulation (IWAENC 2026)">
+<meta property="og:description" content="Listening demos and figures for PathRIR: pruned image-source traversal with a learned late-tail compensation.">
+<meta property="og:url" content="https://shaohenry.github.io/PathRIR/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d95319'/%3E%3Cpath d='M4 22h3l2-11 2 14 2.4-17 2.4 20L18 9l2 12 2-7h6' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/style.css">
+<!-- Sets the flag the reveal animation hides behind. Inline and in <head> so the
+     hidden state is in place before first paint; with JS off it never runs and
+     every element stays visible. -->
+<script>document.documentElement.classList.add("js-reveal");</script>
+</head>
+<body>
+<a class="skip" href="#demos">Skip to the demos</a>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="venue">IWAENC 2026</span>
+    <h1><span class="name">PathRIR</span>: <span class="nb">Physics-Guided</span> Acoustic Path Selection and <span class="nb">Late-Tail</span> Compensation for Fast Room Impulse Response Simulation</h1>
+    <p class="authors">
+      <span class="au"><a href="https://shaohenry.github.io" target="_blank" rel="noopener"><b>Shaoheng Xu</b></a><sup>1,&lowast;,&dagger;</sup></span>,
+      <span class="au"><a href="https://chuny1.github.io" target="_blank" rel="noopener">Chunyi Sun</a><sup>1,&lowast;</sup></span>,
+      <span class="au"><a href="https://about.uq.edu.au/experts/48679" target="_blank" rel="noopener">Jihui (Aimee) Zhang</a><sup>2,1</sup></span>,
+      <span class="au"><a href="https://scholar.google.com/citations?user=ClDkEk8AAAAJ&amp;hl=en" target="_blank" rel="noopener">Amy Bastine</a><sup>1</sup></span>,
+      <span class="au"><a href="https://eng.anu.edu.au/people/prasanga-samarasinghe" target="_blank" rel="noopener">Prasanga N. Samarasinghe</a><sup>1</sup></span>,
+      <span class="au"><a href="https://eng.anu.edu.au/people/thushara-abhayapala" target="_blank" rel="noopener">Thushara D. Abhayapala</a><sup>1</sup></span>
+    </p>
+    <p class="affil">
+      <span><sup>1</sup>&nbsp;The Australian National University, Australia</span>
+      <span><sup>2</sup>&nbsp;The University of Queensland, Australia</span>
+      <span>&lowast;&nbsp;Equal contribution</span>
+      <span>&dagger;&nbsp;Corresponding author</span>
+    </p>
+
+    <nav class="btn-row" aria-label="Paper links">
+      <a class="btn btn--primary" href="https://arxiv.org/abs/2607.23293" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+        Paper
+      </a>
+      <a class="btn" href="https://github.com/ShaoHenry/PathRIR" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.7.5.5 5.7.5 12c0 5.1 3.3 9.4 7.9 10.9.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.8 0-1.3.5-2.3 1.2-3.2-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.4 11.4 0 0 1 6 0C17.7 4.7 18.7 5 18.7 5c.6 1.6.2 2.8.1 3.1.8.9 1.2 1.9 1.2 3.2 0 4.6-2.7 5.5-5.3 5.8.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6 4.6-1.5 7.9-5.8 7.9-10.9C23.5 5.7 18.3.5 12 .5z"/></svg>
+        Code
+      </a>
+      <a class="btn" href="https://shaohenry.github.io" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>
+        Personal Page
+      </a>
+    </nav>
+  </div>
+</header>
+
+<section id="showcase">
+  <div class="wrap">
+    <p class="pitch reveal">PathRIR learns which image-source paths matter, prunes the rest, and compensates for the missing late-tail energy &mdash; accelerating physics-based analytic RIR simulation from minutes to milliseconds.</p>
+
+    <div class="show-grid">
+
+      <div class="audio-block show-card reveal">
+        <input type="radio" name="sig-hero" id="hero-speech" checked>
+        <input type="radio" name="sig-hero" id="hero-music">
+        <div class="audio-head">
+          <h4>Listening test</h4>
+          <div class="tabs">
+            <label for="hero-speech">Speech</label>
+            <label for="hero-music">Music</label>
+          </div>
+        </div>
+        <div class="players pane pane-speech">
+          <div class="player player--clean">
+            <h5>Clean Speech</h5>
+            <p>Dry speech &middot; 16&nbsp;kHz mono &middot; 30&nbsp;s</p>
+            <audio controls preload="none" src="assets/audio/clean-speech-16k.wav"></audio>
+          </div>
+          <div class="player player--ref">
+            <h5>Convolved with Pyroom</h5>
+            <p>Full image-source tree, no pruning</p>
+            <audio controls preload="none" src="assets/scenarios/scenario-4/speech-pyroom.wav"></audio>
+          </div>
+          <div class="player player--path">
+            <h5>Convolved with PathRIR</h5>
+            <p>Pruned image-source tree + compensation tail</p>
+            <audio controls preload="none" src="assets/scenarios/scenario-4/speech-pathrir.wav"></audio>
+          </div>
+        </div>
+        <div class="players pane pane-music">
+          <div class="player player--clean">
+            <h5>Clean Music</h5>
+            <p>Dry music &middot; 16&nbsp;kHz mono &middot; 33&nbsp;s</p>
+            <audio controls preload="none" src="assets/audio/clean-music-16k.wav"></audio>
+          </div>
+          <div class="player player--ref">
+            <h5>Convolved with Pyroom</h5>
+            <p>Full image-source tree, no pruning</p>
+            <audio controls preload="none" src="assets/scenarios/scenario-4/music-pyroom.wav"></audio>
+          </div>
+          <div class="player player--path">
+            <h5>Convolved with PathRIR</h5>
+            <p>Pruned image-source tree + compensation tail</p>
+            <audio controls preload="none" src="assets/scenarios/scenario-4/music-pathrir.wav"></audio>
+          </div>
+        </div>
+      </div>
+
+      <figure class="show-card show-fig reveal">
+        <div class="show-head"><h4>Image Sources Retained by PathRIR</h4></div>
+        <picture>
+          <source srcset="assets/image-sources.webp" type="image/webp">
+          <img src="assets/image-sources.png" width="1259" height="914" decoding="async"
+               data-zoom="assets/image-sources.png"
+               alt="Image-source positions around a room: every node found by full-order ISM in pale purple, the small subset PathRIR keeps in red.">
+        </picture>
+        <a class="pdf" href="assets/image-sources.pdf" target="_blank" rel="noopener"
+           title="Open the vector PDF">PDF Download</a>
+      </figure>
+
+      <div class="show-card show-stats reveal">
+        <div class="show-head"><h4>Key results</h4></div>
+        <div class="stat-stack">
+          <div class="stat"><b>90.5%<sup>*</sup></b><span>of image-source nodes removed relative to full-order ISM</span></div>
+          <div class="stat"><b>279&times;<sup>*</sup></b><span>faster than Pyroomacoustics</span></div>
+          <div class="stat"><b>42,133&times;<sup>*</sup></b><span>faster than our full-order ISM implementation</span></div>
+        </div>
+      </div>
+
+    </div>
+
+    <p class="footnote reveal"><span>*</span> Averages over the 20-room held-out test set at O<sub>max</sub>&nbsp;=&nbsp;10 (paper, Table&nbsp;2), measured on an Intel Xeon Gold 6342 CPU and an NVIDIA A100 GPU. The per-scenario figures further down this page are single-room results re-run on an Apple M1 Max, including several out-of-distribution scenarios.</p>
+  </div>
+</section>
+
+<nav class="nav" aria-label="Section navigation">
+  <div class="wrap">
+    <ul>
+      <li><a href="#overview">Overview</a></li>
+      <li><a href="#scenario-1" title="Standard #1">Demo&nbsp;1</a></li>
+      <li><a href="#scenario-2" title="Standard #2">Demo&nbsp;2</a></li>
+      <li><a href="#scenario-3" title="Generalisation #1">Demo&nbsp;3</a></li>
+      <li><a href="#scenario-4" title="Generalisation #2">Demo&nbsp;4</a></li>
+      <li><a href="#citation">Citation</a></li>
+    </ul>
+  </div>
+</nav>
+
+<main>
+
+<section id="overview">
+  <div class="wrap">
+    <h2 class="reveal">Overview</h2>
+
+    <p class="eyebrow reveal">Architecture</p>
+    <figure class="arch reveal">
+      <div class="arch-canvas">
+        <img src="assets/architecture.svg" data-zoom="assets/architecture.svg"
+             alt="PathRIR pipeline: order-wise ISM expansion with a Pruning-MLP keep/prune decision per node, followed by a Compensation-MLP that predicts the residual energy envelope used to shape the compensation tail.">
+      </div>
+      <figcaption><b>Fig. 1.</b> Overview of the proposed PathRIR pipeline. During order-wise ISM expansion, the Pruning-MLP makes a keep/prune decision for each candidate image-source node. After reaching O<sub>max</sub>, the pruned RIR is synthesized from the retained nodes, while the Compensation-MLP predicts the missing residual-energy envelope used to scale zero-mean Gaussian noise. The absolute value of the scaled noise forms the compensation tail, which is added to the pruned RIR to produce the final PathRIR output.</figcaption>
+    </figure>
+
+    <p class="eyebrow eyebrow--abs reveal">Abstract</p>
+    <div class="prose reveal">
+      <p>Image-source-method (ISM)-based room impulse response (RIR) simulation is a useful and physically interpretable tool for acoustic scene modeling, but full-order ISM becomes computationally expensive as the reflection order and room complexity increase. We propose a physics-guided framework for fast RIR simulation that preserves the geometric structure of ISM while learning to retain only acoustically important image-source paths during online traversal. To recover energy removed by pruning, the proposed PathRIR uses a lightweight compensation multilayer perceptron to predict the missing late-tail energy envelope and generate a compensation tail whose energy follows that envelope. Experiments on irregular 3D rooms show that PathRIR reduces image-source computation and improves runtime efficiency over a full-order ISM simulator, while achieving low waveform- and decay-related errors. Ablation results show that adding the compensation tail improves waveform fidelity and reduces energy-decay-curve error, reverberation-time error, and direct-to-reverberant-ratio error, with modest runtime overhead.</p>
+    </div>
+  </div>
+</section>
+
+<section id="demos">
+  <div class="wrap">
+    <h2 class="reveal">Four Demos</h2>
+    <ul class="lede reveal">
+      <li>The two standard scenarios run within the parameter ranges used in the paper.</li>
+      <li>Then, two generalisation scenarios (same room layout) are evaluated outside those ranges: sampling rate and reflection order are each raised past their training limits.</li>
+      <li>Nothing was retrained.</li>
+    </ul>
+
+<!-- BEGIN SCENARIOS (generated by gen_pathrir.py - do not edit by hand) -->
+
+      <article class="scenario" id="scenario-1">
+        <div class="sc-head reveal">
+          <span class="sc-num sc-num--base">Standard&nbsp;#1</span>
+          <h3>Eight-wall room, strongly absorptive</h3>
+        </div>
+        <p class="note reveal">The most absorptive room on this page. Reverberation decays rapidly, and PathRIR reproduces the Pyroom decay closely.</p>
+        <ul class="chips reveal">
+          <li>Walls <b>8</b></li>
+          <li>Floor <b>26.0 m&sup2;</b></li>
+          <li>Height <b>3.0 m</b></li>
+          <li>Volume <b>78 m&sup3;</b></li>
+          <li>Absorption <b>0.50</b></li>
+          <li>Source&ndash;mic <b>2.84 m</b></li>
+          <li>Reflection order <b>10</b></li>
+          <li>Sampling rate <b>8 kHz</b></li>
+          <li>RIR duration <b>0.5 s</b></li>
+        </ul>
+
+        <div class="blocks">
+
+        <div class="audio-block reveal">
+          <input type="radio" name="sig-1" id="s1-speech" checked>
+          <input type="radio" name="sig-1" id="s1-music">
+          <div class="audio-head">
+            <h4>Listening test</h4>
+            <div class="tabs">
+              <label for="s1-speech">Speech</label>
+              <label for="s1-music">Music</label>
+            </div>
+          </div>
+          <div class="players pane pane-speech">
+            <div class="player player--clean">
+              <h5>Clean Speech</h5>
+              <p>Dry speech &middot; 8&nbsp;kHz mono &middot; 30&nbsp;s</p>
+              <audio controls preload="none" src="assets/audio/clean-speech.wav"></audio>
+            </div>
+            <div class="player player--ref">
+              <h5>Convolved with Pyroom</h5>
+              <p>Full image-source tree, no pruning</p>
+              <audio controls preload="none" src="assets/scenarios/scenario-1/speech-pyroom.wav"></audio>
+            </div>
+            <div class="player player--path">
+              <h5>Convolved with PathRIR</h5>
+              <p>Pruned image-source tree + compensation tail</p>
+              <audio controls preload="none" src="assets/scenarios/scenario-1/speech-pathrir.wav"></audio>
+            </div>
+          </div>
+          <div class="players pane pane-music">
+            <div class="player player--clean">
+              <h5>Clean Music</h5>
+              <p>Dry music &middot; 8&nbsp;kHz mono &middot; 33&nbsp;s</p>
+              <audio controls preload="none" src="assets/audio/clean-music.wav"></audio>
+            </div>
+            <div class="player player--ref">
+              <h5>Convolved with Pyroom</h5>
+              <p>Full image-source tree, no pruning</p>
+              <audio controls preload="none" src="assets/scenarios/scenario-1/music-pyroom.wav"></audio>
+            </div>
+            <div class="player player--path">
+              <h5>Convolved with PathRIR</h5>
+              <p>Pruned image-source tree + compensation tail</p>
+              <audio controls preload="none" src="assets/scenarios/scenario-1/music-pathrir.wav"></audio>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="tbl-card reveal">
+          <div class="tbl-head">
+            <h4>Accuracy and Efficiency against Pyroom</h4>
+            <span class="meta">Apple M1 Max &middot; mean of 3 runs</span>
+          </div>
+          <div class="tbl-scroll">
+            <table class="metrics">
+              <thead>
+                <tr><th scope="col">Metric</th>
+                    <th scope="col">PathRIR</th>
+                    <th scope="col">w/o Comp-MLP</th></tr>
+              </thead>
+              <tbody>
+              <tr>
+                <th scope="row">Cosine distance <span class="dir">&darr;</span><small>waveform similarity</small></th>
+                <td class="win">0.057</td>
+                <td class="">0.079</td>
+              </tr>
+              <tr>
+                <th scope="row">NMSE <span class="dir">&darr;</span><small>waveform numerical error</small></th>
+                <td class="win">-9.51&nbsp;dB</td>
+                <td class="">-8.16&nbsp;dB</td>
+              </tr>
+              <tr>
+                <th scope="row">EDC error <span class="dir">&darr;</span></th>
+                <td class="win">1.67&nbsp;dB</td>
+                <td class="">9.96&nbsp;dB</td>
+              </tr>
+              <tr>
+                <th scope="row">RT<sub>60</sub> error <span class="dir">&darr;</span></th>
+                <td class="win">30.1&nbsp;ms</td>
+                <td class="">107.5&nbsp;ms</td>
+              </tr>
+              <tr>
+                <th scope="row">DRR error <span class="dir">&darr;</span></th>
+                <td class="win">0.35&nbsp;dB</td>
+                <td class="">1.07&nbsp;dB</td>
+              </tr>
+              <tr class="perf perf-first">
+                <th scope="row">Runtime <span class="dir">&darr;</span></th>
+                <td class="win">126&nbsp;ms</td>
+                <td>&mdash;</td>
+              </tr>
+              <tr class="perf perf-speed">
+                <th scope="row">Speedup <span class="dir">&uarr;</span><small>compared to Pyroom</small></th>
+                <td class="win">124.5&times;</td>
+                <td>&mdash;</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <figure class="fig reveal">
+          <picture>
+            <source srcset="assets/scenarios/scenario-1/room-layout.webp" type="image/webp">
+            <img src="assets/scenarios/scenario-1/room-layout.png" width="1262" height="1087" loading="lazy" decoding="async"
+                 data-zoom="assets/scenarios/scenario-1/room-layout.png" alt="Room configuration, Standard 1">
+          </picture>
+          <a class="pdf" href="assets/scenarios/scenario-1/Room-Scenario-1.pdf" target="_blank" rel="noopener"
+             title="Open the vector PDF">PDF Download</a>
+        </figure>
+        <figure class="fig reveal">
+          <picture>
+            <source srcset="assets/scenarios/scenario-1/rir-comparison.webp" type="image/webp">
+            <img src="assets/scenarios/scenario-1/rir-comparison.png" width="1262" height="1025" loading="lazy" decoding="async"
+                 data-zoom="assets/scenarios/scenario-1/rir-comparison.png" alt="Time-domain RIR, Standard 1">
+          </picture>
+          <a class="pdf" href="assets/scenarios/scenario-1/RIR-Scenario-1.pdf" target="_blank" rel="noopener"
+             title="Open the vector PDF">PDF Download</a>
+        </figure>
+        <figure class="fig reveal">
+          <picture>
+            <source srcset="assets/scenarios/scenario-1/edc.webp" type="image/webp">
+            <img src="assets/scenarios/scenario-1/edc.png" width="1262" height="1025" loading="lazy" decoding="async"
+                 data-zoom="assets/scenarios/scenario-1/edc.png" alt="Energy decay curve, Standard 1">
+          </picture>
+          <a class="pdf" href="assets/scenarios/scenario-1/EDC-Scenario-1.pdf" target="_blank" rel="noopener"
+             title="Open the vector PDF">PDF Download</a>
+        </figure>
+        <figure class="fig reveal">
+          <picture>
+            <source srcset="assets/scenarios/scenario-1/stft.webp" type="image/webp">
+            <img src="assets/scenarios/scenario-1/stft.png" width="1262" height="1025" loading="lazy" decoding="async"
+                 data-zoom="assets/scenarios/scenario-1/stft.png" alt="Short-time Fourier transform, Standard 1">
+          </picture>
+          <a class="pdf" href="assets/scenarios/scenario-1/STFT-Scenario-1.pdf" target="_blank" rel="noopener"
+             title="Open the vector PDF">PDF Download</a>
+        </figure>
+        </div>
+      </article>
+      <article class="scenario" id="scenario-2">
+        <div class="sc-head reveal">
+          <span class="sc-num sc-num--base">Standard&nbsp;#2</span>
+          <h3>Seven-wall room, more reverberant</h3>
+        </div>
+        <p class="note reveal">The smallest room on this page, yet more reverberant than Standard&nbsp;#1. The longer late tail places a greater demand on the Compensation-MLP.</p>
+        <ul class="chips reveal">
+          <li>Walls <b>7</b></li>
+          <li>Floor <b>19.5 m&sup2;</b></li>
+          <li>Height <b>2.5 m</b></li>
+          <li>Volume <b>49 m&sup3;</b></li>
+          <li>Absorption <b>0.30</b></li>
+          <li>Source&ndash;mic <b>2.24 m</b></li>
+          <li>Reflection order <b>10</b></li>
+          <li>Sampling rate <b>8 kHz</b></li>
+          <li>RIR duration <b>0.5 s</b></li>
+        </ul>
+
+        <div class="blocks">
+
+        <div class="audio-block reveal">
+          <input type="radio" name="sig-2" id="s2-speech" checked>
+          <input type="radio" name="sig-2" id="s2-music">
+          <div class="audio-head">
+            <h4>Listening test</h4>
+            <div class="tabs">
+              <label for="s2-speech">Speech</label>
+              <label for="s2-music">Music</label>
+            </div>
+          </div>
+          <div class="players pane pane-speech">
+            <div class="player player--clean">
+              <h5>Clean Speech</h5>
+              <p>Dry speech &middot; 8&nbsp;kHz mono &middot; 30&nbsp;s</p>
+              <audio controls preload="none" src="assets/audio/clean-speech.wav"></audio>
+            </div>
+            <div class="player player--ref">
+              <h5>Convolved with Pyroom</h5>
+              <p>Full image-source tree, no pruning</p>
+              <audio controls preload="none" src="assets/scenarios/scenario-2/speech-pyroom.wav"></audio>
+            </div>
+            <div class="player player--path">
+              <h5>Convolved with PathRIR</h5>
+              <p>Pruned image-source tree + compensation tail</p>
+              <audio controls preload="none" src="assets/scenarios/scenario-2/speech-pathrir.wav"></audio>
+            </div>
+          </div>
+          <div class="players pane pane-music">
+            <div class="player player--clean">
+              <h5>Clean Music</h5>
+              <p>Dry music &middot; 8&nbsp;kHz mono &middot; 33&nbsp;s</p>
+              <audio controls preload="none" src="assets/audio/clean-music.wav"></audio>
+            </div>
+            <div class="player player--ref">
+              <h5>Convolved with Pyroom</h5>
+              <p>Full image-source tree, no pruning</p>
+              <audio controls preload="none" src="assets/scenarios/scenario-2/music-pyroom.wav"></audio>
+            </div>
+            <div class="player player--path">
+              <h5>Convolved with PathRIR</h5>
+              <p>Pruned image-source tree + compensation tail</p>
+              <audio controls preload="none" src="assets/scenarios/scenario-2/music-pathrir.wav"></audio>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="tbl-card reveal">
+          <div class="tbl-head">
+            <h4>Accuracy and Efficiency against Pyroom</h4>
+            <span class="meta">Apple M1 Max &middot; mean of 3 runs</span>
+          </div>
+          <div class="tbl-scroll">
+            <table class="metrics">
+              <thead>
+                <tr><th scope="col">Metric</th>
+                    <th scope="col">PathRIR</th>
+                    <th scope="col">w/o Comp-MLP</th></tr>
+              </thead>
+              <tbody>
+              <tr>
+                <th scope="row">Cosine distance <span class="dir">&darr;</span><small>waveform similarity</small></th>
+                <td class="win">0.190</td>
+                <td class="">0.211</td>
+              </tr>
+              <tr>
+                <th scope="row">NMSE <span class="dir">&darr;</span><small>waveform numerical error</small></th>
+                <td class="">-3.92&nbsp;dB</td>
+                <td class="win">-4.16&nbsp;dB</td>
+              </tr>
+              <tr>
+                <th scope="row">EDC error <span class="dir">&darr;</span></th>
+                <td class="win">3.07&nbsp;dB</td>
+                <td class="">16.56&nbsp;dB</td>
+              </tr>
+              <tr>
+                <th scope="row">RT<sub>60</sub> error <span class="dir">&darr;</span></th>
+                <td class="win">19.1&nbsp;ms</td>
+                <td class="">42.8&nbsp;ms</td>
+              </tr>
+              <tr>
+                <th scope="row">DRR error <span class="dir">&darr;</span></th>
+                <td class="win">0.53&nbsp;dB</td>
+                <td class="">3.27&nbsp;dB</td>
+              </tr>
+              <tr class="perf perf-first">
+                <th scope="row">Runtime <span class="dir">&darr;</span></th>
+                <td class="win">121&nbsp;ms</td>
+                <td>&mdash;</td>
+              </tr>
+              <tr class="perf perf-speed">
+                <th scope="row">Speedup <span class="dir">&uarr;</span><small>compared to Pyroom</small></th>
+                <td class="win">100.2&times;</td>
+                <td>&mdash;</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <figure class="fig reveal">
+          <picture>
+            <source srcset="assets/scenarios/scenario-2/room-layout.webp" type="image/webp">
+            <img src="assets/scenarios/scenario-2/room-layout.png" width="1262" height="1087" loading="lazy" decoding="async"
+                 data-zoom="assets/scenarios/scenario-2/room-layout.png" alt="Room configuration, Standard 2">
+          </picture>
+          <a class="pdf" href="assets/scenarios/scenario-2/Room-Scenario-2.pdf" target="_blank" rel="noopener"
+             title="Open the vector PDF">PDF Download</a>
+        </figure>
+        <figure class="fig reveal">
+          <picture>
+            <source srcset="assets/scenarios/scenario-2/rir-comparison.webp" type="image/webp">
+            <img src="assets/scenarios/scenario-2/rir-comparison.png" width="1262" height="1025" loading="lazy" decoding="async"
+                 data-zoom="assets/scenarios/scenario-2/rir-comparison.png" alt="Time-domain RIR, Standard 2">
+          </picture>
+          <a class="pdf" href="assets/scenarios/scenario-2/RIR-Scenario-2.pdf" target="_blank" rel="noopener"
+             title="Open the vector PDF">PDF Download</a>
+        </figure>
+        <figure class="fig reveal">
+          <picture>
+            <source srcset="assets/scenarios/scenario-2/edc.webp" type="image/webp">
+            <img src="assets/scenarios/scenario-2/edc.png" width="1262" height="1025" loading="lazy" decoding="async"
+                 data-zoom="assets/scenarios/scenario-2/edc.png" alt="Energy decay curve, Standard 2">
+          </picture>
+          <a class="pdf" href="assets/scenarios/scenario-2/EDC-Scenario-2.pdf" target="_blank" rel="noopener"
+             title="Open the vector PDF">PDF Download</a>
+        </figure>
+        <figure class="fig reveal">
+          <picture>
+            <source srcset="assets/scenarios/scenario-2/stft.webp" type="image/webp">
+            <img src="assets/scenarios/scenario-2/stft.png" width="1262" height="1025" loading="lazy" decoding="async"
+                 data-zoom="assets/scenarios/scenario-2/stft.png" alt="Short-time Fourier transform, Standard 2">
+          </picture>
+          <a class="pdf" href="assets/scenarios/scenario-2/STFT-Scenario-2.pdf" target="_blank" rel="noopener"
+             title="Open the vector PDF">PDF Download</a>
+        </figure>
+        </div>
+      </article>
+      <article class="scenario" id="scenario-3">
+        <div class="sc-head reveal">
+          <span class="sc-num sc-num--gen">Generalisation&nbsp;#1</span>
+          <h3>16&nbsp;kHz sampling, reflection order 15</h3>
+        </div>
+        <p class="note reveal">PathRIR was trained at 8&nbsp;kHz with a maximum reflection order of 10; both are raised here, with no retraining of either network. This is also the widest source&ndash;microphone separation on the page.</p>
+        <ul class="chips reveal">
+          <li>Walls <b>5</b></li>
+          <li>Floor <b>24.0 m&sup2;</b></li>
+          <li>Height <b>3.0 m</b></li>
+          <li>Volume <b>72 m&sup3;</b></li>
+          <li>Absorption <b>0.30</b></li>
+          <li>Source&ndash;mic <b>3.04 m</b></li>
+          <li>Reflection order <b>15</b></li>
+          <li>Sampling rate <b>16 kHz</b></li>
+          <li>RIR duration <b>0.5 s</b></li>
+        </ul>
+
+        <div class="blocks">
+
+        <div class="audio-block reveal">
+          <input type="radio" name="sig-3" id="s3-speech" checked>
+          <input type="radio" name="sig-3" id="s3-music">
+          <div class="audio-head">
+            <h4>Listening test</h4>
+            <div class="tabs">
+              <label for="s3-speech">Speech</label>
+              <label for="s3-music">Music</label>
+            </div>
+          </div>
+          <div class="players pane pane-speech">
+            <div class="player player--clean">
+              <h5>Clean Speech</h5>
+              <p>Dry speech &middot; 16&nbsp;kHz mono &middot; 30&nbsp;s</p>
+              <audio controls preload="none" src="assets/audio/clean-speech-16k.wav"></audio>
+            </div>
+            <div class="player player--ref">
+              <h5>Convolved with Pyroom</h5>
+              <p>Full image-source tree, no pruning</p>
+              <audio controls preload="none" src="assets/scenarios/scenario-3/speech-pyroom.wav"></audio>
+            </div>
+            <div class="player player--path">
+              <h5>Convolved with PathRIR</h5>
+              <p>Pruned image-source tree + compensation tail</p>
+              <audio controls preload="none" src="assets/scenarios/scenario-3/speech-pathrir.wav"></audio>
+            </div>
+          </div>
+          <div class="players pane pane-music">
+            <div class="player player--clean">
+              <h5>Clean Music</h5>
+              <p>Dry music &middot; 16&nbsp;kHz mono &middot; 33&nbsp;s</p>
+              <audio controls preload="none" src="assets/audio/clean-music-16k.wav"></audio>
+            </div>
+            <div class="player player--ref">
+              <h5>Convolved with Pyroom</h5>
+              <p>Full image-source tree, no pruning</p>
+              <audio controls preload="none" src="assets/scenarios/scenario-3/music-pyroom.wav"></audio>
+            </div>
+            <div class="player player--path">
+              <h5>Convolved with PathRIR</h5>
+              <p>Pruned image-source tree + compensation tail</p>
+              <audio controls preload="none" src="assets/scenarios/scenario-3/music-pathrir.wav"></audio>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="tbl-card reveal">
+          <div class="tbl-head">
+            <h4>Accuracy and Efficiency against Pyroom</h4>
+            <span class="meta">Apple M1 Max &middot; mean of 3 runs</span>
+          </div>
+          <div class="tbl-scroll">
+            <table class="metrics">
+              <thead>
+                <tr><th scope="col">Metric</th>
+                    <th scope="col">PathRIR</th>
+                    <th scope="col">w/o Comp-MLP</th></tr>
+              </thead>
+              <tbody>
+              <tr>
+                <th scope="row">Cosine distance <span class="dir">&darr;</span><small>waveform similarity</small></th>
+                <td class="win">0.144</td>
+                <td class="">0.215</td>
+              </tr>
+              <tr>
+                <th scope="row">NMSE <span class="dir">&darr;</span><small>waveform numerical error</small></th>
+                <td class="win">-5.72&nbsp;dB</td>
+                <td class="">-4.13&nbsp;dB</td>
+              </tr>
+              <tr>
+                <th scope="row">EDC error <span class="dir">&darr;</span></th>
+                <td class="win">5.51&nbsp;dB</td>
+                <td class="">19.03&nbsp;dB</td>
+              </tr>
+              <tr>
+                <th scope="row">RT<sub>60</sub> error <span class="dir">&darr;</span></th>
+                <td class="win">121.3&nbsp;ms</td>
+                <td class="">162.9&nbsp;ms</td>
+              </tr>
+              <tr>
+                <th scope="row">DRR error <span class="dir">&darr;</span></th>
+                <td class="win">1.45&nbsp;dB</td>
+                <td class="">2.97&nbsp;dB</td>
+              </tr>
+              <tr class="perf perf-first">
+                <th scope="row">Runtime <span class="dir">&darr;</span></th>
+                <td class="win">73&nbsp;ms</td>
+                <td>&mdash;</td>
+              </tr>
+              <tr class="perf perf-speed">
+                <th scope="row">Speedup <span class="dir">&uarr;</span><small>compared to Pyroom</small></th>
+                <td class="win">4,377.3&times;</td>
+                <td>&mdash;</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <figure class="fig reveal">
+          <picture>
+            <source srcset="assets/scenarios/scenario-3/room-layout.webp" type="image/webp">
+            <img src="assets/scenarios/scenario-3/room-layout.png" width="1262" height="1087" loading="lazy" decoding="async"
+                 data-zoom="assets/scenarios/scenario-3/room-layout.png" alt="Room configuration, Generalisation 1">
+          </picture>
+          <a class="pdf" href="assets/scenarios/scenario-3/Room-Scenario-3.pdf" target="_blank" rel="noopener"
+             title="Open the vector PDF">PDF Download</a>
+        </figure>
+        <figure class="fig reveal">
+          <picture>
+            <source srcset="assets/scenarios/scenario-3/rir-comparison.webp" type="image/webp">
+            <img src="assets/scenarios/scenario-3/rir-comparison.png" width="1262" height="1025" loading="lazy" decoding="async"
+                 data-zoom="assets/scenarios/scenario-3/rir-comparison.png" alt="Time-domain RIR, Generalisation 1">
+          </picture>
+          <a class="pdf" href="assets/scenarios/scenario-3/RIR-Scenario-3.pdf" target="_blank" rel="noopener"
+             title="Open the vector PDF">PDF Download</a>
+        </figure>
+        <figure class="fig reveal">
+          <picture>
+            <source srcset="assets/scenarios/scenario-3/edc.webp" type="image/webp">
+            <img src="assets/scenarios/scenario-3/edc.png" width="1262" height="1025" loading="lazy" decoding="async"
+                 data-zoom="assets/scenarios/scenario-3/edc.png" alt="Energy decay curve, Generalisation 1">
+          </picture>
+          <a class="pdf" href="assets/scenarios/scenario-3/EDC-Scenario-3.pdf" target="_blank" rel="noopener"
+             title="Open the vector PDF">PDF Download</a>
+        </figure>
+        <figure class="fig reveal">
+          <picture>
+            <source srcset="assets/scenarios/scenario-3/stft.webp" type="image/webp">
+            <img src="assets/scenarios/scenario-3/stft.png" width="1262" height="1025" loading="lazy" decoding="async"
+                 data-zoom="assets/scenarios/scenario-3/stft.png" alt="Short-time Fourier transform, Generalisation 1">
+          </picture>
+          <a class="pdf" href="assets/scenarios/scenario-3/STFT-Scenario-3.pdf" target="_blank" rel="noopener"
+             title="Open the vector PDF">PDF Download</a>
+        </figure>
+        </div>
+      </article>
+      <article class="scenario" id="scenario-4">
+        <div class="sc-head reveal">
+          <span class="sc-num sc-num--gen">Generalisation&nbsp;#2</span>
+          <h3>16&nbsp;kHz sampling, reflection order 16</h3>
+        </div>
+        <p class="note reveal">Same room as Generalisation&nbsp;#1, with the source and microphone closer together and one higher reflection order. The image-source count rises rapidly with order: Pyroom takes over 20&nbsp;minutes per RIR here, versus 136&nbsp;ms for PathRIR.</p>
+        <ul class="chips reveal">
+          <li>Walls <b>5</b></li>
+          <li>Floor <b>24.0 m&sup2;</b></li>
+          <li>Height <b>3.0 m</b></li>
+          <li>Volume <b>72 m&sup3;</b></li>
+          <li>Absorption <b>0.30</b></li>
+          <li>Source&ndash;mic <b>1.45 m</b></li>
+          <li>Reflection order <b>16</b></li>
+          <li>Sampling rate <b>16 kHz</b></li>
+          <li>RIR duration <b>0.5 s</b></li>
+        </ul>
+
+        <div class="blocks">
+
+        <div class="audio-block reveal">
+          <input type="radio" name="sig-4" id="s4-speech" checked>
+          <input type="radio" name="sig-4" id="s4-music">
+          <div class="audio-head">
+            <h4>Listening test</h4>
+            <div class="tabs">
+              <label for="s4-speech">Speech</label>
+              <label for="s4-music">Music</label>
+            </div>
+          </div>
+          <div class="players pane pane-speech">
+            <div class="player player--clean">
+              <h5>Clean Speech</h5>
+              <p>Dry speech &middot; 16&nbsp;kHz mono &middot; 30&nbsp;s</p>
+              <audio controls preload="none" src="assets/audio/clean-speech-16k.wav"></audio>
+            </div>
+            <div class="player player--ref">
+              <h5>Convolved with Pyroom</h5>
+              <p>Full image-source tree, no pruning</p>
+              <audio controls preload="none" src="assets/scenarios/scenario-4/speech-pyroom.wav"></audio>
+            </div>
+            <div class="player player--path">
+              <h5>Convolved with PathRIR</h5>
+              <p>Pruned image-source tree + compensation tail</p>
+              <audio controls preload="none" src="assets/scenarios/scenario-4/speech-pathrir.wav"></audio>
+            </div>
+          </div>
+          <div class="players pane pane-music">
+            <div class="player player--clean">
+              <h5>Clean Music</h5>
+              <p>Dry music &middot; 16&nbsp;kHz mono &middot; 33&nbsp;s</p>
+              <audio controls preload="none" src="assets/audio/clean-music-16k.wav"></audio>
+            </div>
+            <div class="player player--ref">
+              <h5>Convolved with Pyroom</h5>
+              <p>Full image-source tree, no pruning</p>
+              <audio controls preload="none" src="assets/scenarios/scenario-4/music-pyroom.wav"></audio>
+            </div>
+            <div class="player player--path">
+              <h5>Convolved with PathRIR</h5>
+              <p>Pruned image-source tree + compensation tail</p>
+              <audio controls preload="none" src="assets/scenarios/scenario-4/music-pathrir.wav"></audio>
+            </div>
+          </div>
+        </div>
+
+
+        <div class="tbl-card reveal">
+          <div class="tbl-head">
+            <h4>Accuracy and Efficiency against Pyroom</h4>
+            <span class="meta">Apple M1 Max &middot; mean of 3 runs</span>
+          </div>
+          <div class="tbl-scroll">
+            <table class="metrics">
+              <thead>
+                <tr><th scope="col">Metric</th>
+                    <th scope="col">PathRIR</th>
+                    <th scope="col">w/o Comp-MLP</th></tr>
+              </thead>
+              <tbody>
+              <tr>
+                <th scope="row">Cosine distance <span class="dir">&darr;</span><small>waveform similarity</small></th>
+                <td class="win">0.125</td>
+                <td class="">0.186</td>
+              </tr>
+              <tr>
+                <th scope="row">NMSE <span class="dir">&darr;</span><small>waveform numerical error</small></th>
+                <td class="win">-6.31&nbsp;dB</td>
+                <td class="">-4.71&nbsp;dB</td>
+              </tr>
+              <tr>
+                <th scope="row">EDC error <span class="dir">&darr;</span></th>
+                <td class="win">3.43&nbsp;dB</td>
+                <td class="">19.23&nbsp;dB</td>
+              </tr>
+              <tr>
+                <th scope="row">RT<sub>60</sub> error <span class="dir">&darr;</span></th>
+                <td class="win">124.9&nbsp;ms</td>
+                <td class="">169.5&nbsp;ms</td>
+              </tr>
+              <tr>
+                <th scope="row">DRR error <span class="dir">&darr;</span></th>
+                <td class="win">1.48&nbsp;dB</td>
+                <td class="">3.01&nbsp;dB</td>
+              </tr>
+              <tr class="perf perf-first">
+                <th scope="row">Runtime <span class="dir">&darr;</span></th>
+                <td class="win">136&nbsp;ms</td>
+                <td>&mdash;</td>
+              </tr>
+              <tr class="perf perf-speed">
+                <th scope="row">Speedup <span class="dir">&uarr;</span><small>compared to Pyroom</small></th>
+                <td class="win">9,041.1&times;</td>
+                <td>&mdash;</td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <figure class="fig reveal">
+          <picture>
+            <source srcset="assets/scenarios/scenario-4/room-layout.webp" type="image/webp">
+            <img src="assets/scenarios/scenario-4/room-layout.png" width="1262" height="1087" loading="lazy" decoding="async"
+                 data-zoom="assets/scenarios/scenario-4/room-layout.png" alt="Room configuration, Generalisation 2">
+          </picture>
+          <a class="pdf" href="assets/scenarios/scenario-4/Room-Scenario-4.pdf" target="_blank" rel="noopener"
+             title="Open the vector PDF">PDF Download</a>
+        </figure>
+        <figure class="fig reveal">
+          <picture>
+            <source srcset="assets/scenarios/scenario-4/rir-comparison.webp" type="image/webp">
+            <img src="assets/scenarios/scenario-4/rir-comparison.png" width="1262" height="1025" loading="lazy" decoding="async"
+                 data-zoom="assets/scenarios/scenario-4/rir-comparison.png" alt="Time-domain RIR, Generalisation 2">
+          </picture>
+          <a class="pdf" href="assets/scenarios/scenario-4/RIR-Scenario-4.pdf" target="_blank" rel="noopener"
+             title="Open the vector PDF">PDF Download</a>
+        </figure>
+        <figure class="fig reveal">
+          <picture>
+            <source srcset="assets/scenarios/scenario-4/edc.webp" type="image/webp">
+            <img src="assets/scenarios/scenario-4/edc.png" width="1262" height="1025" loading="lazy" decoding="async"
+                 data-zoom="assets/scenarios/scenario-4/edc.png" alt="Energy decay curve, Generalisation 2">
+          </picture>
+          <a class="pdf" href="assets/scenarios/scenario-4/EDC-Scenario-4.pdf" target="_blank" rel="noopener"
+             title="Open the vector PDF">PDF Download</a>
+        </figure>
+        <figure class="fig reveal">
+          <picture>
+            <source srcset="assets/scenarios/scenario-4/stft.webp" type="image/webp">
+            <img src="assets/scenarios/scenario-4/stft.png" width="1262" height="1025" loading="lazy" decoding="async"
+                 data-zoom="assets/scenarios/scenario-4/stft.png" alt="Short-time Fourier transform, Generalisation 2">
+          </picture>
+          <a class="pdf" href="assets/scenarios/scenario-4/STFT-Scenario-4.pdf" target="_blank" rel="noopener"
+             title="Open the vector PDF">PDF Download</a>
+        </figure>
+        </div>
+      </article>
+      <!-- END SCENARIOS -->  </div>
+</section>
+
+<section id="citation">
+  <div class="wrap">
+    <h2 class="reveal">BibTeX</h2>
+    <div class="cite reveal">
+      <button class="copy" type="button" data-target="bib-arxiv">Copy</button>
+      <pre id="bib-arxiv">@misc{xu2026pathrir_arxiv,
+  title         = {{PathRIR}: Physics-Guided Acoustic Path Selection and
+                   Late-Tail Compensation for Fast Room Impulse Response Simulation},
+  author        = {Xu, Shaoheng and Sun, Chunyi and Zhang, Jihui and
+                   Bastine, Amy and Samarasinghe, Prasanga N. and
+                   Abhayapala, Thushara D.},
+  year          = {2026},
+  eprint        = {2607.23293},
+  archivePrefix = {arXiv},
+  primaryClass  = {eess.AS},
+  url           = {https://arxiv.org/abs/2607.23293}
+}</pre>
+    </div>
+
+    <h2 class="reveal" style="margin-top:44px;font-size:22px">References &amp; credits</h2>
+    <ol class="refs">
+      <li class="reveal">R. Scheibler, E. Bezzam, and I. Dokmani&cacute;, &ldquo;Pyroomacoustics: A Python package for audio room simulation and array processing algorithms,&rdquo; in <i>Proc. IEEE Int. Conf. Acoust., Speech Signal Process. (ICASSP)</i>, 2018, pp.&nbsp;351&ndash;355.
+        <span>Reference simulator for every &ldquo;Pyroom&rdquo; curve and audio clip on this page &mdash; version 0.10.1. <a href="https://github.com/LCAV/pyroomacoustics" target="_blank" rel="noopener">github.com/LCAV/pyroomacoustics</a></span></li>
+      <li class="reveal">M. R. Schroeder, &ldquo;New method of measuring reverberation time,&rdquo; <i>J. Acoust. Soc. Am.</i>, vol.&nbsp;37, no.&nbsp;3, pp.&nbsp;409&ndash;412, 1965.
+        <span>Backward integration used for every energy decay curve shown above.</span></li>
+      <li class="reveal">C. K. A. Reddy, E. Beyrami, J. Pool, R. Cutler, S. Srinivasan, and J. Gehrke, &ldquo;A scalable noisy speech dataset and online subjective test framework,&rdquo; in <i>Proc. Interspeech</i>, 2019, pp.&nbsp;1816&ndash;1820.
+        <span>Microsoft Scalable Noisy Speech Dataset (MS-SNSD) &mdash; source of the clean speech signal used in every listening test. <a href="https://github.com/microsoft/MS-SNSD" target="_blank" rel="noopener">github.com/microsoft/MS-SNSD</a></span></li>
+    </ol>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>PathRIR</b> &middot; The Australian National University &amp; The University of Queensland.</p>
+    <p>Code and pretrained models: <a href="https://github.com/ShaoHenry/PathRIR" target="_blank" rel="noopener">github.com/ShaoHenry/PathRIR</a></p>
+  </div>
+</footer>
+
+<div class="lightbox" aria-hidden="true" role="dialog" aria-label="Enlarged figure"><img alt=""></div>
+<script src="assets/js/main.js" defer></script>
+</body>
+</html>
