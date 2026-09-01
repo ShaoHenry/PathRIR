@@ -1,4 +1,4 @@
-# [PathRIR: Physics-Guided Acoustic Path Selection and Late-Tail Compensation for Fast Room Impulse Response Simulation](https://arxiv.org/abs/2607.23293) (IWAENC 2026)
+# [PathRIR: Physics-Guided Acoustic Path Selection and Late-Tail Compensation for Fast Room Impulse Response Simulation](https://shaohenry.github.io/PathRIR/) (IWAENC 2026)
 
 Official implementation and pretrained models for our IWAENC 2026 paper.
 
@@ -23,6 +23,9 @@ If you use this repository in your research, please cite:
 }
 ```
 
+**Links:**
+* [Project webpage](https://shaohenry.github.io/PathRIR/)
+* [IEEE Xplore paper]
 * [arXiv paper](https://arxiv.org/abs/2607.23293)
 * [Personal academic website](https://shaohenry.github.io/)
 
@@ -50,6 +53,7 @@ If you use this repository in your research, please cite:
 | `example_commands.txt`          | Data, training, and evaluation commands           |
 | `checkpoints/`                  | Pretrained order-10 checkpoints                   |
 | `data/`                         | Default dataset directory                         |
+| `docs/`                         | Project webpage source files and demo assets      |
 
 ---
 
