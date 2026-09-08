@@ -39,7 +39,7 @@
   });
 
   /* ---- switching signal tab stops whatever is playing ------------------ */
-  document.querySelectorAll('.tabs input').forEach(function (radio) {
+  document.querySelectorAll('.audio-block > input[type="radio"]').forEach(function (radio) {
     radio.addEventListener('change', function () {
       players.forEach(function (a) { if (!a.paused) a.pause(); });
     });

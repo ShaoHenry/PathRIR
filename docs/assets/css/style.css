@@ -80,14 +80,14 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -.012e
 /* ------------------------------------------------------------------ hero */
 .hero { padding: 48px 0 34px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, var(--surface-2), var(--bg) 78%); }
 
+/* Venue label, deliberately quiet: it sits directly above the orange "PathRIR"
+   in the title, so a coloured pill here reads as a status badge and competes
+   with it. Plain small caps state the venue and then get out of the way. */
 .venue {
-  display: inline-flex; align-items: center; gap: 8px;
-  font: 600 12px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase;
-  color: var(--accent-ink); background: var(--accent-wash);
-  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
-  padding: 7px 13px; border-radius: 999px; margin-bottom: 18px;
+  display: block;
+  font: 600 11.5px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 14px;
 }
-.venue::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 
 .hero h1 { font-size: clamp(28px, 3.5vw, 48px); max-width: 100%; line-height: 1.16; }
 .hero h1 .name { color: var(--accent); }
@@ -96,7 +96,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 600; letter-spacing: -.012e
 .authors { margin: 24px 0 0; font-size: 20px; line-height: 1.7; max-width: none; }
 .authors b { font-weight: 600; }
 .authors .au { white-space: nowrap; }
-.authors sup { font-size: .62em; color: var(--accent-ink); font-weight: 700; padding-left: 1px; }
+.authors sup { font-size: .62em; color: inherit; font-weight: 600; padding-left: 1px; }
 .authors a {
   color: var(--ink); text-decoration: none;
   transition: color .13s ease;
@@ -203,11 +203,23 @@ section > .wrap > h2 { font-size: clamp(24px, 2.7vw, 31px); margin-bottom: 18px;
 .stat-stack .stat b sup { font-size: .45em; font-weight: 600; vertical-align: super; }
 .stat-stack .stat span { margin-top: 7px; font-size: 14px; line-height: 1.4; color: var(--ink-2); }
 
-.footnote {
-  margin: 16px 0 0; max-width: none;
+/* superscript marker on a showcase card title; line-height 0 keeps the head height */
+.fnref { font-size: .5em; font-weight: 600; vertical-align: super; line-height: 0; margin-left: 2px; }
+.fnref a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.fnref a:hover { color: var(--accent); }
+
+/* the matching provenance notes, one per card, in the same order */
+.provenance {
+  margin: 16px 0 0; padding: 0; list-style: none; counter-reset: prov;
   font-size: 13.5px; line-height: 1.6; color: var(--muted);
 }
-.footnote span { color: var(--accent); font-weight: 700; font-size: 18px; line-height: 1; margin-right: 1px; }
+.provenance li { counter-increment: prov; padding-left: 17px; text-indent: -17px; }
+.provenance li + li { margin-top: 2px; }
+.provenance li::before {
+  content: counter(prov); margin-right: 6px;
+  color: var(--accent); font-weight: 700; font-size: 12px; vertical-align: super; line-height: 0;
+}
+.provenance li:target { color: var(--ink); }
 
 /* ------------------------------------------------------------------ stats */
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 32px 0 12px; }
@@ -235,7 +247,7 @@ section > .wrap > h2 { font-size: clamp(24px, 2.7vw, 31px); margin-bottom: 18px;
 }
 /* outlined = inside the paper's settings, filled = pushed outside them */
 .sc-num--base { color: var(--ink);   background: var(--surface);  border-color: var(--ink-2); }
-.sc-num--gen  { color: var(--bg);    background: var(--ink-2);     border-color: var(--ink-2); }
+.sc-num--oor  { color: var(--bg);    background: var(--ink-2);     border-color: var(--ink-2); }
 
 .tag {
   display: inline-block; padding: 4px 10px; border-radius: 999px;
@@ -256,6 +268,7 @@ section > .wrap > h2 { font-size: clamp(24px, 2.7vw, 31px); margin-bottom: 18px;
   font-size: 14.5px; line-height: 1.6; color: var(--ink-2);
 }
 .lede li:last-child { margin-bottom: 0; }
+.lede li b { font-weight: 600; color: var(--ink); }
 
 .chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 16px 0 0; padding: 0; list-style: none; }
 .chips li {
@@ -444,13 +457,16 @@ table.metrics td.win { color: var(--accent); font-weight: 600; }
 .copy.done { background: var(--accent); border-color: transparent; color: #fff; }
 
 /* --------------------------------------------------------------- refs */
-ol.refs { margin: 20px 0 0; padding-left: 22px; max-width: 82ch; }
-ol.refs li { margin-bottom: 11px; font-size: 14.5px; line-height: 1.62; color: var(--ink-2); }
-ol.refs li span { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+ol.refs { margin: 20px 0 0; padding-left: 0; max-width: 82ch; list-style: none; counter-reset: ref; }
+ol.refs li {
+  counter-increment: ref; margin-bottom: 11px; padding-left: 30px; text-indent: -30px;
+  font-size: 14.5px; line-height: 1.62; color: var(--ink-2);
+}
+ol.refs li::before { content: "[" counter(ref) "]"; margin-right: 8px; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* text-indent inherits into block children, so cancel it on the note line */
+ol.refs li span { display: block; text-indent: 0; font-size: 13px; color: var(--muted); margin-top: 2px; }
 
 /* ------------------------------------------------------------------ misc */
-footer { padding: 34px 0 52px; font-size: 13.5px; color: var(--muted); }
-footer p { margin: 0 0 6px; }
 
 .lightbox {
   position: fixed; inset: 0; z-index: 90; display: none;

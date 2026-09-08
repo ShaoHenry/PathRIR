@@ -11,7 +11,14 @@
 <meta property="og:title" content="PathRIR — Fast Room Impulse Response Simulation (IWAENC 2026)">
 <meta property="og:description" content="Listening demos and figures for PathRIR: pruned image-source traversal with a learned late-tail compensation.">
 <meta property="og:url" content="https://shaohenry.github.io/PathRIR/">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://shaohenry.github.io/PathRIR/assets/pathrir-social.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="PathRIR — fast room impulse response simulation. 279x faster than Pyroomacoustics, 42,133x faster than full-order ISM, with 90.5% fewer image-source nodes.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://shaohenry.github.io/PathRIR/assets/pathrir-social.png">
+<meta name="twitter:image:alt" content="PathRIR — fast room impulse response simulation. 279x faster than Pyroomacoustics, 42,133x faster than full-order ISM, with 90.5% fewer image-source nodes.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d95319'/%3E%3Cpath d='M4 22h3l2-11 2 14 2.4-17 2.4 20L18 9l2 12 2-7h6' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/css/style.css">
 <!-- Sets the flag the reveal animation hides behind. Inline and in <head> so the
@@ -60,7 +67,8 @@
 
 <section id="showcase">
   <div class="wrap">
-    <p class="pitch reveal">PathRIR learns which image-source paths matter, prunes the rest, and compensates for the missing late-tail energy &mdash; accelerating physics-based analytic RIR simulation from minutes to milliseconds.</p>
+    <p class="pitch reveal">Pyroomacoustics (Pyroom) simulates room impulse responses (RIRs), which describe how sound travels and echoes in a room. These simulations become slower as more repeated reflections are included.</p>
+    <p class="pitch reveal">PathRIR speeds up this process in two steps: it learns to keep the most important sound paths, then adds back the missing energy in later echoes. This can reduce simulation time from minutes to milliseconds.</p>
 
     <div class="show-grid">
 
@@ -68,7 +76,7 @@
         <input type="radio" name="sig-hero" id="hero-speech" checked>
         <input type="radio" name="sig-hero" id="hero-music">
         <div class="audio-head">
-          <h4>Listening test</h4>
+          <h4>Listening test<sup class="fnref"><a href="#fn1">1</a></sup></h4>
           <div class="tabs">
             <label for="hero-speech">Speech</label>
             <label for="hero-music">Music</label>
@@ -111,7 +119,7 @@
       </div>
 
       <figure class="show-card show-fig reveal">
-        <div class="show-head"><h4>Image Sources Retained by PathRIR</h4></div>
+        <div class="show-head"><h4>Image Sources Retained by PathRIR<sup class="fnref"><a href="#fn2">2</a></sup></h4></div>
         <picture>
           <source srcset="assets/image-sources.webp" type="image/webp">
           <img src="assets/image-sources.png" width="1259" height="914" decoding="async"
@@ -123,17 +131,21 @@
       </figure>
 
       <div class="show-card show-stats reveal">
-        <div class="show-head"><h4>Key results</h4></div>
+        <div class="show-head"><h4>Key results<sup class="fnref"><a href="#fn3">3</a></sup></h4></div>
         <div class="stat-stack">
-          <div class="stat"><b>90.5%<sup>*</sup></b><span>of image-source nodes removed relative to full-order ISM</span></div>
-          <div class="stat"><b>279&times;<sup>*</sup></b><span>faster than Pyroomacoustics</span></div>
-          <div class="stat"><b>42,133&times;<sup>*</sup></b><span>faster than our full-order ISM implementation</span></div>
+          <div class="stat"><b>90.5%</b><span>of image-source nodes removed relative to full-order ISM</span></div>
+          <div class="stat"><b>279&times;</b><span>faster than Pyroomacoustics</span></div>
+          <div class="stat"><b>42,133&times;</b><span>faster than our full-order ISM implementation</span></div>
         </div>
       </div>
 
     </div>
 
-    <p class="footnote reveal"><span>*</span> Averages over the 20-room held-out test set at O<sub>max</sub>&nbsp;=&nbsp;10 (paper, Table&nbsp;2), measured on an Intel Xeon Gold 6342 CPU and an NVIDIA A100 GPU. The per-scenario figures further down this page are single-room results re-run on an Apple M1 Max, including several out-of-distribution scenarios.</p>
+    <ol class="provenance reveal">
+      <li id="fn1"><a href="#scenario-4">Demo&nbsp;4</a> &middot; 16&nbsp;kHz &middot; O<sub>max</sub>&nbsp;=&nbsp;16 &middot; no retraining</li>
+      <li id="fn2">Illustrative room from the paper</li>
+      <li id="fn3">Paper, Table&nbsp;2 &middot; 20-room test set &middot; O<sub>max</sub>&nbsp;=&nbsp;10 &middot; Intel Xeon Gold 6342 + NVIDIA A100</li>
+    </ol>
   </div>
 </section>
 
@@ -143,8 +155,8 @@
       <li><a href="#overview">Overview</a></li>
       <li><a href="#scenario-1" title="Standard #1">Demo&nbsp;1</a></li>
       <li><a href="#scenario-2" title="Standard #2">Demo&nbsp;2</a></li>
-      <li><a href="#scenario-3" title="Generalisation #1">Demo&nbsp;3</a></li>
-      <li><a href="#scenario-4" title="Generalisation #2">Demo&nbsp;4</a></li>
+      <li><a href="#scenario-3" title="Out-of-Range #1">Demo&nbsp;3</a></li>
+      <li><a href="#scenario-4" title="Out-of-Range #2">Demo&nbsp;4</a></li>
       <li><a href="#citation">Citation</a></li>
     </ul>
   </div>
@@ -162,7 +174,7 @@
         <img src="assets/architecture.svg" data-zoom="assets/architecture.svg"
              alt="PathRIR pipeline: order-wise ISM expansion with a Pruning-MLP keep/prune decision per node, followed by a Compensation-MLP that predicts the residual energy envelope used to shape the compensation tail.">
       </div>
-      <figcaption><b>Fig. 1.</b> Overview of the proposed PathRIR pipeline. During order-wise ISM expansion, the Pruning-MLP makes a keep/prune decision for each candidate image-source node. After reaching O<sub>max</sub>, the pruned RIR is synthesized from the retained nodes, while the Compensation-MLP predicts the missing residual-energy envelope used to scale zero-mean Gaussian noise. The absolute value of the scaled noise forms the compensation tail, which is added to the pruned RIR to produce the final PathRIR output.</figcaption>
+      <figcaption><b>Fig. 1.</b> How PathRIR works. The Pruning-MLP selects the most important sound paths. A physics-based simulator uses these paths to compute the RIR. The Compensation-MLP estimates the missing energy in later echoes. A compensation tail adds this energy back to the RIR.</figcaption>
     </figure>
 
     <p class="eyebrow eyebrow--abs reveal">Abstract</p>
@@ -176,9 +188,9 @@
   <div class="wrap">
     <h2 class="reveal">Four Demos</h2>
     <ul class="lede reveal">
-      <li>The two standard scenarios run within the parameter ranges used in the paper.</li>
-      <li>Then, two generalisation scenarios (same room layout) are evaluated outside those ranges: sampling rate and reflection order are each raised past their training limits.</li>
-      <li>Nothing was retrained.</li>
+      <li><b>Demos&nbsp;1&ndash;2</b> use settings within the ranges tested in the paper.</li>
+      <li><b>Demos&nbsp;3&ndash;4</b> use the same room layout but go beyond the training limits: a higher sampling rate (more audio samples per second) and more repeated sound reflections.</li>
+      <li><b>No models were retrained.</b></li>
     </ul>
 
 <!-- BEGIN SCENARIOS (generated by gen_pathrir.py - do not edit by hand) -->
@@ -186,9 +198,9 @@
       <article class="scenario" id="scenario-1">
         <div class="sc-head reveal">
           <span class="sc-num sc-num--base">Standard&nbsp;#1</span>
-          <h3>Eight-wall room, strongly absorptive</h3>
+          <h3>A room where echoes fade quickly</h3>
         </div>
-        <p class="note reveal">The most absorptive room on this page. Reverberation decays rapidly, and PathRIR reproduces the Pyroom decay closely.</p>
+        <p class="note reveal">The surfaces absorb more sound than in the other demos, so echoes fade quickly. PathRIR closely follows the sound decay predicted by Pyroom.</p>
         <ul class="chips reveal">
           <li>Walls <b>8</b></li>
           <li>Floor <b>26.0 m&sup2;</b></li>
@@ -252,7 +264,7 @@
 
         <div class="tbl-card reveal">
           <div class="tbl-head">
-            <h4>Accuracy and Efficiency against Pyroom</h4>
+            <h4>Accuracy and Efficiency vs. Pyroom</h4>
             <span class="meta">Apple M1 Max &middot; mean of 3 runs</span>
           </div>
           <div class="tbl-scroll">
@@ -264,7 +276,7 @@
               </thead>
               <tbody>
               <tr>
-                <th scope="row">Cosine distance <span class="dir">&darr;</span><small>waveform similarity</small></th>
+                <th scope="row">Cosine distance <span class="dir">&darr;</span><small>waveform shape error</small></th>
                 <td class="win">0.057</td>
                 <td class="">0.079</td>
               </tr>
@@ -343,9 +355,9 @@
       <article class="scenario" id="scenario-2">
         <div class="sc-head reveal">
           <span class="sc-num sc-num--base">Standard&nbsp;#2</span>
-          <h3>Seven-wall room, more reverberant</h3>
+          <h3>A smaller room where echoes last longer</h3>
         </div>
-        <p class="note reveal">The smallest room on this page, yet more reverberant than Standard&nbsp;#1. The longer late tail places a greater demand on the Compensation-MLP.</p>
+        <p class="note reveal">This room is smaller than Demo&nbsp;1, but its surfaces absorb less sound and echoes last longer. This tests how well PathRIR restores energy in later echoes.</p>
         <ul class="chips reveal">
           <li>Walls <b>7</b></li>
           <li>Floor <b>19.5 m&sup2;</b></li>
@@ -409,7 +421,7 @@
 
         <div class="tbl-card reveal">
           <div class="tbl-head">
-            <h4>Accuracy and Efficiency against Pyroom</h4>
+            <h4>Accuracy and Efficiency vs. Pyroom</h4>
             <span class="meta">Apple M1 Max &middot; mean of 3 runs</span>
           </div>
           <div class="tbl-scroll">
@@ -421,7 +433,7 @@
               </thead>
               <tbody>
               <tr>
-                <th scope="row">Cosine distance <span class="dir">&darr;</span><small>waveform similarity</small></th>
+                <th scope="row">Cosine distance <span class="dir">&darr;</span><small>waveform shape error</small></th>
                 <td class="win">0.190</td>
                 <td class="">0.211</td>
               </tr>
@@ -499,10 +511,10 @@
       </article>
       <article class="scenario" id="scenario-3">
         <div class="sc-head reveal">
-          <span class="sc-num sc-num--gen">Generalisation&nbsp;#1</span>
-          <h3>16&nbsp;kHz sampling, reflection order 15</h3>
+          <span class="sc-num sc-num--oor">Out-of-Range&nbsp;#1</span>
+          <h3>Beyond the training settings</h3>
         </div>
-        <p class="note reveal">PathRIR was trained at 8&nbsp;kHz with a maximum reflection order of 10; both are raised here, with no retraining of either network. This is also the widest source&ndash;microphone separation on the page.</p>
+        <p class="note reveal">PathRIR was trained at a sampling rate of 8&nbsp;kHz and up to 10 reflections per sound path. This demo uses 16&nbsp;kHz and up to 15 reflections, without retraining.</p>
         <ul class="chips reveal">
           <li>Walls <b>5</b></li>
           <li>Floor <b>24.0 m&sup2;</b></li>
@@ -566,7 +578,7 @@
 
         <div class="tbl-card reveal">
           <div class="tbl-head">
-            <h4>Accuracy and Efficiency against Pyroom</h4>
+            <h4>Accuracy and Efficiency vs. Pyroom</h4>
             <span class="meta">Apple M1 Max &middot; mean of 3 runs</span>
           </div>
           <div class="tbl-scroll">
@@ -578,7 +590,7 @@
               </thead>
               <tbody>
               <tr>
-                <th scope="row">Cosine distance <span class="dir">&darr;</span><small>waveform similarity</small></th>
+                <th scope="row">Cosine distance <span class="dir">&darr;</span><small>waveform shape error</small></th>
                 <td class="win">0.144</td>
                 <td class="">0.215</td>
               </tr>
@@ -620,7 +632,7 @@
           <picture>
             <source srcset="assets/scenarios/scenario-3/room-layout.webp" type="image/webp">
             <img src="assets/scenarios/scenario-3/room-layout.png" width="1262" height="1087" loading="lazy" decoding="async"
-                 data-zoom="assets/scenarios/scenario-3/room-layout.png" alt="Room configuration, Generalisation 1">
+                 data-zoom="assets/scenarios/scenario-3/room-layout.png" alt="Room configuration, Out-of-Range 1">
           </picture>
           <a class="pdf" href="assets/scenarios/scenario-3/Room-Scenario-3.pdf" target="_blank" rel="noopener"
              title="Open the vector PDF">PDF Download</a>
@@ -629,7 +641,7 @@
           <picture>
             <source srcset="assets/scenarios/scenario-3/rir-comparison.webp" type="image/webp">
             <img src="assets/scenarios/scenario-3/rir-comparison.png" width="1262" height="1025" loading="lazy" decoding="async"
-                 data-zoom="assets/scenarios/scenario-3/rir-comparison.png" alt="Time-domain RIR, Generalisation 1">
+                 data-zoom="assets/scenarios/scenario-3/rir-comparison.png" alt="Time-domain RIR, Out-of-Range 1">
           </picture>
           <a class="pdf" href="assets/scenarios/scenario-3/RIR-Scenario-3.pdf" target="_blank" rel="noopener"
              title="Open the vector PDF">PDF Download</a>
@@ -638,7 +650,7 @@
           <picture>
             <source srcset="assets/scenarios/scenario-3/edc.webp" type="image/webp">
             <img src="assets/scenarios/scenario-3/edc.png" width="1262" height="1025" loading="lazy" decoding="async"
-                 data-zoom="assets/scenarios/scenario-3/edc.png" alt="Energy decay curve, Generalisation 1">
+                 data-zoom="assets/scenarios/scenario-3/edc.png" alt="Energy decay curve, Out-of-Range 1">
           </picture>
           <a class="pdf" href="assets/scenarios/scenario-3/EDC-Scenario-3.pdf" target="_blank" rel="noopener"
              title="Open the vector PDF">PDF Download</a>
@@ -647,7 +659,7 @@
           <picture>
             <source srcset="assets/scenarios/scenario-3/stft.webp" type="image/webp">
             <img src="assets/scenarios/scenario-3/stft.png" width="1262" height="1025" loading="lazy" decoding="async"
-                 data-zoom="assets/scenarios/scenario-3/stft.png" alt="Short-time Fourier transform, Generalisation 1">
+                 data-zoom="assets/scenarios/scenario-3/stft.png" alt="Short-time Fourier transform, Out-of-Range 1">
           </picture>
           <a class="pdf" href="assets/scenarios/scenario-3/STFT-Scenario-3.pdf" target="_blank" rel="noopener"
              title="Open the vector PDF">PDF Download</a>
@@ -656,10 +668,10 @@
       </article>
       <article class="scenario" id="scenario-4">
         <div class="sc-head reveal">
-          <span class="sc-num sc-num--gen">Generalisation&nbsp;#2</span>
-          <h3>16&nbsp;kHz sampling, reflection order 16</h3>
+          <span class="sc-num sc-num--oor">Out-of-Range&nbsp;#2</span>
+          <h3>More reflections in the same room</h3>
         </div>
-        <p class="note reveal">Same room as Generalisation&nbsp;#1, with the source and microphone closer together and one higher reflection order. The image-source count rises rapidly with order: Pyroom takes over 20&nbsp;minutes per RIR here, versus 136&nbsp;ms for PathRIR.</p>
+        <p class="note reveal">This demo keeps the room layout and 16&nbsp;kHz sampling from Demo&nbsp;3. The source and microphone are closer, and paths can include up to 16 reflections. Pyroom takes over 20&nbsp;minutes per RIR; PathRIR takes 136&nbsp;ms.</p>
         <ul class="chips reveal">
           <li>Walls <b>5</b></li>
           <li>Floor <b>24.0 m&sup2;</b></li>
@@ -723,7 +735,7 @@
 
         <div class="tbl-card reveal">
           <div class="tbl-head">
-            <h4>Accuracy and Efficiency against Pyroom</h4>
+            <h4>Accuracy and Efficiency vs. Pyroom</h4>
             <span class="meta">Apple M1 Max &middot; mean of 3 runs</span>
           </div>
           <div class="tbl-scroll">
@@ -735,7 +747,7 @@
               </thead>
               <tbody>
               <tr>
-                <th scope="row">Cosine distance <span class="dir">&darr;</span><small>waveform similarity</small></th>
+                <th scope="row">Cosine distance <span class="dir">&darr;</span><small>waveform shape error</small></th>
                 <td class="win">0.125</td>
                 <td class="">0.186</td>
               </tr>
@@ -777,7 +789,7 @@
           <picture>
             <source srcset="assets/scenarios/scenario-4/room-layout.webp" type="image/webp">
             <img src="assets/scenarios/scenario-4/room-layout.png" width="1262" height="1087" loading="lazy" decoding="async"
-                 data-zoom="assets/scenarios/scenario-4/room-layout.png" alt="Room configuration, Generalisation 2">
+                 data-zoom="assets/scenarios/scenario-4/room-layout.png" alt="Room configuration, Out-of-Range 2">
           </picture>
           <a class="pdf" href="assets/scenarios/scenario-4/Room-Scenario-4.pdf" target="_blank" rel="noopener"
              title="Open the vector PDF">PDF Download</a>
@@ -786,7 +798,7 @@
           <picture>
             <source srcset="assets/scenarios/scenario-4/rir-comparison.webp" type="image/webp">
             <img src="assets/scenarios/scenario-4/rir-comparison.png" width="1262" height="1025" loading="lazy" decoding="async"
-                 data-zoom="assets/scenarios/scenario-4/rir-comparison.png" alt="Time-domain RIR, Generalisation 2">
+                 data-zoom="assets/scenarios/scenario-4/rir-comparison.png" alt="Time-domain RIR, Out-of-Range 2">
           </picture>
           <a class="pdf" href="assets/scenarios/scenario-4/RIR-Scenario-4.pdf" target="_blank" rel="noopener"
              title="Open the vector PDF">PDF Download</a>
@@ -795,7 +807,7 @@
           <picture>
             <source srcset="assets/scenarios/scenario-4/edc.webp" type="image/webp">
             <img src="assets/scenarios/scenario-4/edc.png" width="1262" height="1025" loading="lazy" decoding="async"
-                 data-zoom="assets/scenarios/scenario-4/edc.png" alt="Energy decay curve, Generalisation 2">
+                 data-zoom="assets/scenarios/scenario-4/edc.png" alt="Energy decay curve, Out-of-Range 2">
           </picture>
           <a class="pdf" href="assets/scenarios/scenario-4/EDC-Scenario-4.pdf" target="_blank" rel="noopener"
              title="Open the vector PDF">PDF Download</a>
@@ -804,7 +816,7 @@
           <picture>
             <source srcset="assets/scenarios/scenario-4/stft.webp" type="image/webp">
             <img src="assets/scenarios/scenario-4/stft.png" width="1262" height="1025" loading="lazy" decoding="async"
-                 data-zoom="assets/scenarios/scenario-4/stft.png" alt="Short-time Fourier transform, Generalisation 2">
+                 data-zoom="assets/scenarios/scenario-4/stft.png" alt="Short-time Fourier transform, Out-of-Range 2">
           </picture>
           <a class="pdf" href="assets/scenarios/scenario-4/STFT-Scenario-4.pdf" target="_blank" rel="noopener"
              title="Open the vector PDF">PDF Download</a>
@@ -836,23 +848,16 @@
     <h2 class="reveal" style="margin-top:44px;font-size:22px">References &amp; credits</h2>
     <ol class="refs">
       <li class="reveal">R. Scheibler, E. Bezzam, and I. Dokmani&cacute;, &ldquo;Pyroomacoustics: A Python package for audio room simulation and array processing algorithms,&rdquo; in <i>Proc. IEEE Int. Conf. Acoust., Speech Signal Process. (ICASSP)</i>, 2018, pp.&nbsp;351&ndash;355.
-        <span>Reference simulator for every &ldquo;Pyroom&rdquo; curve and audio clip on this page &mdash; version 0.10.1. <a href="https://github.com/LCAV/pyroomacoustics" target="_blank" rel="noopener">github.com/LCAV/pyroomacoustics</a></span></li>
+        <span>Reference simulator for every &ldquo;Pyroom&rdquo; result on this page. <a href="https://github.com/LCAV/pyroomacoustics" target="_blank" rel="noopener">github.com/LCAV/pyroomacoustics</a></span></li>
       <li class="reveal">M. R. Schroeder, &ldquo;New method of measuring reverberation time,&rdquo; <i>J. Acoust. Soc. Am.</i>, vol.&nbsp;37, no.&nbsp;3, pp.&nbsp;409&ndash;412, 1965.
-        <span>Backward integration used for every energy decay curve shown above.</span></li>
+        <span>Used for computing the energy decay curves.</span></li>
       <li class="reveal">C. K. A. Reddy, E. Beyrami, J. Pool, R. Cutler, S. Srinivasan, and J. Gehrke, &ldquo;A scalable noisy speech dataset and online subjective test framework,&rdquo; in <i>Proc. Interspeech</i>, 2019, pp.&nbsp;1816&ndash;1820.
-        <span>Microsoft Scalable Noisy Speech Dataset (MS-SNSD) &mdash; source of the clean speech signal used in every listening test. <a href="https://github.com/microsoft/MS-SNSD" target="_blank" rel="noopener">github.com/microsoft/MS-SNSD</a></span></li>
+        <span>Source of the clean speech signal used in every listening test. <a href="https://github.com/microsoft/MS-SNSD" target="_blank" rel="noopener">github.com/microsoft/MS-SNSD</a></span></li>
     </ol>
   </div>
 </section>
 
 </main>
-
-<footer>
-  <div class="wrap">
-    <p><b>PathRIR</b> &middot; The Australian National University &amp; The University of Queensland.</p>
-    <p>Code and pretrained models: <a href="https://github.com/ShaoHenry/PathRIR" target="_blank" rel="noopener">github.com/ShaoHenry/PathRIR</a></p>
-  </div>
-</footer>
 
 <div class="lightbox" aria-hidden="true" role="dialog" aria-label="Enlarged figure"><img alt=""></div>
 <script src="assets/js/main.js" defer></script>
