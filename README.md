@@ -4,7 +4,7 @@
 
 [Installation](#installation) · [Quick start](#quick-start)
 
-Official implementation and pretrained models for our IWAENC 2026 paper.
+Official implementation and pre-trained models for our IWAENC 2026 paper.
 
 PathRIR is a fast room impulse response (RIR) simulator. It speeds up the high-order image source method (ISM) by pruning acoustically unimportant reflection paths. A lightweight Compensation-MLP then estimates the missing energy and restores it in the reverberation tail.
 
@@ -28,7 +28,7 @@ PathRIR is a fast room impulse response (RIR) simulator. It speeds up the high-o
 | `train_edc_compensation_mlp.py` | Compensation-MLP training                         |
 | `evaluate_pathrir.py`           | Evaluation, timing, metrics, and RIR export       |
 | `example_commands.txt`          | Data, training, and evaluation commands           |
-| `checkpoints/`                  | Pretrained order-10 checkpoints                   |
+| `checkpoints/`                  | Pre-trained order-10 checkpoints                   |
 | `data/`                         | Default dataset directory                         |
 | `docs/`                         | Project webpage source files and demo assets      |
 
@@ -113,8 +113,8 @@ The `absorption` parameter accepts:
 
 ### Late-tail compensation
 
-* Set `compensate=False` returns the pruning-only RIR.
-* Set `return_pruned=True` returns both `(compensated_rir, pruned_rir)`.
+* Set `compensate=False` to return the pruning-only RIR.
+* Set `return_pruned=True` to return both `(compensated_rir, pruned_rir)`.
 
 ### Custom checkpoints
 
@@ -132,11 +132,6 @@ New checkpoints are recommended when the room distribution, sampling rate, RIR d
 ## Training and evaluation
 
 See [example_commands.txt](example_commands.txt) for the complete command sequence. It covers:
-
-1. dataset generation;
-2. Pruning-MLP and Compensation-MLP training;
-3. model evaluation; and
-4. reflection-order evaluation from order 1 to 10.
 
 | Task | Sections in `example_commands.txt` |
 | --- | --- |
